@@ -16,11 +16,11 @@
  * and keep accumulating until the durable session ends.
  */
 import type { HarnessSession, SessionStateMap } from "#harness/types.js";
-import type { Usage } from "#shared/usage.js";
+import type { TokenUsage } from "#shared/token-usage.js";
 
 const HARNESS_TURN_USAGE_STATE_KEY = "eve.harness.turnUsage";
 
-export type TokenUsageDelta = Partial<Usage>;
+export type TokenUsageDelta = Partial<TokenUsage>;
 
 /**
  * Rolling token usage for the durable session and the in-flight turn.
@@ -29,12 +29,12 @@ export type TokenUsageDelta = Partial<Usage>;
  * runs in a different turn, the flat turn totals reset. The nested
  * `session` totals do not reset.
  */
-export interface TurnUsageState extends Usage {
-  readonly session: Usage;
+export interface TurnUsageState extends TokenUsage {
+  readonly session: TokenUsage;
   readonly turnId: string;
 }
 
-const ZERO_TOKEN_USAGE: Usage = {
+const ZERO_TOKEN_USAGE: TokenUsage = {
   cacheReadTokens: 0,
   cacheWriteTokens: 0,
   inputTokens: 0,
@@ -58,7 +58,7 @@ export type SessionTokenLimitViolation =
       readonly usedTokens: number;
     };
 
-export function getSessionTokenUsage(session: Pick<HarnessSession, "state">): Usage {
+export function getSessionTokenUsage(session: Pick<HarnessSession, "state">): TokenUsage {
   return getTurnUsageState(session.state)?.session ?? ZERO_TOKEN_USAGE;
 }
 
@@ -121,7 +121,7 @@ export function accumulateTurnUsage(input: {
   };
 }
 
-function addTokenUsage(base: Usage, delta: Usage): Usage {
+function addTokenUsage(base: TokenUsage, delta: TokenUsage): TokenUsage {
   return {
     cacheReadTokens: base.cacheReadTokens + delta.cacheReadTokens,
     cacheWriteTokens: base.cacheWriteTokens + delta.cacheWriteTokens,
@@ -130,7 +130,7 @@ function addTokenUsage(base: Usage, delta: Usage): Usage {
   };
 }
 
-function toTokenUsageDelta(usage: TokenUsageDelta | undefined): Usage {
+function toTokenUsageDelta(usage: TokenUsageDelta | undefined): TokenUsage {
   if (usage === undefined) {
     return ZERO_TOKEN_USAGE;
   }
